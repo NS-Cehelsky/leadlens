@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadLens — AI Lead Qualifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Warm neutral foundation */
+      --bg: #f6f4f0;
+      --bg-tint: #efece6;
+      --surface: #ffffff;
+      --surface-2: #faf8f5;
+      --surface-3: #f3f0ec;
+      --border: #e8e3db;
+      --border-strong: #ddd6cb;
+
+      /* Ink + text */
+      --ink: #1b1a17;
+      --text: #26241f;
+      --text-muted: #6f6a60;
+      --text-light: #a39d90;
+
+      /* Brand accent (reserved, refined indigo) */
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef0fe;
+      --accent-border: #d7d9fb;
+      --border-focus: #4f46e5;
+
+      /* Category — Hot (emerald) */
+      --hot: #047857;
+      --hot-strong: #059669;
+      --hot-bg: #edfaf3;
+      --hot-border: #b8ecd2;
+      /* Warm (amber) */
+      --warm: #b45309;
+      --warm-strong: #d97706;
+      --warm-bg: #fdf6ea;
+      --warm-border: #f4d9a6;
+      /* Cold (blue) */
+      --cold: #1d4ed8;
+      --cold-strong: #2563eb;
+      --cold-bg: #eef3fe;
+      --cold-border: #c2d4fb;
+      /* Spam (rose) */
+      --spam: #be123c;
+      --spam-strong: #e11d48;
+      --spam-bg: #fdeef1;
+      --spam-border: #f6c8d2;
+
+      --radius-lg: 20px;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(27,26,23,.04), 0 1px 3px rgba(27,26,23,.05);
+      --shadow: 0 1px 2px rgba(27,26,23,.04), 0 8px 24px -10px rgba(27,26,23,.14);
+      --shadow-lg: 0 2px 4px rgba(27,26,23,.05), 0 30px 60px -18px rgba(27,26,23,.26);
+      --ring: 0 0 0 4px rgba(79,70,229,.14);
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body {
+      font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+    }
+
+    ::selection { background: rgba(79,70,229,.18); }
+    .serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; letter-spacing: 0; }
+
+    /* ============ Header ============ */
+    header {
+      background: rgba(246,244,240,.82);
+      backdrop-filter: saturate(140%) blur(12px);
+      -webkit-backdrop-filter: saturate(140%) blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 11px; text-decoration: none; flex-shrink: 0; }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--ink);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(27,26,23,.2);
+    }
+    .logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+    .logo-text { font-size: 1.22rem; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; }
+    .logo-text span { color: var(--accent); }
+    .header-tagline {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-left: 18px;
+      margin-left: 2px;
+      border-left: 1px solid var(--border-strong);
+      display: none;
+    }
+    @media (min-width: 720px) { .header-tagline { display: block; } }
+    .header-spacer { flex: 1; }
+    .api-key-toggle {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 15px 8px 14px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+    }
+    .api-key-toggle:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .api-key-toggle svg { width: 14px; height: 14px; fill: none; stroke: var(--text-muted); stroke-width: 2; }
+    .api-key-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-light);
+      box-shadow: 0 0 0 3px rgba(163,157,144,.18);
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .api-key-dot.set { background: var(--hot-strong); box-shadow: 0 0 0 3px rgba(5,150,105,.18); }
+
+    /* ============ Modal ============ */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(27,26,23,.42);
+      backdrop-filter: blur(5px);
+      z-index: 200;
+      align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp .26s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .modal > p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; line-height: 1.6; }
+    .modal-footer { display: flex; gap: 10px; margin-top: 22px; justify-content: flex-end; }
+
+    /* ============ Layout ============ */
+    main { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+    /* ============ Hero ============ */
+    .hero {
+      text-align: center;
+      padding: 76px 0 56px;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 50%; bottom: 0;
+      transform: translateX(-50%);
+      width: min(680px, 86%);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong) 22%, var(--border-strong) 78%, transparent);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 7px 14px 7px 10px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+    .eyebrow .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--hot-strong);
+      box-shadow: 0 0 0 3px rgba(5,150,105,.16);
+    }
+    .hero h1 {
+      font-size: clamp(2.3rem, 5.4vw, 3.7rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: var(--ink);
+      margin-top: 26px;
+    }
+    .hero h1 .serif {
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      margin-top: 22px;
+      max-width: 560px;
+      margin-left: auto; margin-right: auto;
+      line-height: 1.6;
+    }
+    .legend {
+      display: inline-flex; align-items: stretch;
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
+      padding: 7px 15px; border-radius: 999px;
+      color: var(--text);
+      transition: background var(--transition);
+    }
+    .badge svg { opacity: .95; }
+    .badge-hot  svg { fill: var(--hot-strong); }
+    .badge-warm svg { fill: var(--warm-strong); }
+    .badge-cold svg { fill: var(--cold-strong); }
+    .badge-spam svg { fill: var(--spam-strong); }
+    .legend .badge:hover { background: var(--surface-3); }
+    /* Legend badges sit on white pill — transparent until hover */
+    .legend .badge-hot, .legend .badge-warm, .legend .badge-cold, .legend .badge-spam {
+      background: transparent; border-color: transparent;
+    }
+
+    /* ============ Panels ============ */
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding-top: 52px;
+    }
+    @media (min-width: 880px) {
+      .panels { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+
+    /* ============ Card ============ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+    .card-header {
+      padding: 22px 26px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    }
+    .card-icon {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+    }
+    .card-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 1.9; }
+    .card-title { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .card-subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 1px; }
+    .card-body { padding: 26px; }
+
+    /* ============ Form ============ */
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 7px;
+      letter-spacing: -0.005em;
+    }
+    label .req { color: var(--accent); margin-left: 2px; }
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface-2);
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      font-family: inherit;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-light); }
+    input:focus, textarea:focus {
+      border-color: var(--border-focus);
+      background: var(--surface);
+      box-shadow: var(--ring);
+    }
+    textarea { resize: vertical; min-height: 142px; line-height: 1.65; }
+    .char-count { font-size: 0.74rem; color: var(--text-light); text-align: right; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+    /* ============ Buttons ============ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      font-family: inherit;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 0.98rem;
+      margin-top: 24px;
+      box-shadow: 0 1px 2px rgba(27,26,23,.2), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #2c2a25;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -10px rgba(27,26,23,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--ink); background: var(--surface-2); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+    }
+    .btn-ghost:hover { color: var(--ink); background: var(--surface-3); }
+    .btn-copy {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 9px 15px;
+      font-size: 0.82rem;
+      margin-top: 14px;
+    }
+    .btn-copy:hover { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 6px 16px -8px rgba(79,70,229,.6); }
+    .btn-copy.copied { background: var(--hot-bg); color: var(--hot); border-color: var(--hot-border); }
+
+    /* Spinner */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============ Result states ============ */
+    .result-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 360px; text-align: center; gap: 16px;
+      color: var(--text-light);
+    }
+    .result-empty-icon {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .result-empty-icon svg { width: 28px; height: 28px; opacity: .4; stroke: var(--text-muted); fill: none; stroke-width: 1.5; }
+    .result-empty p { font-size: 0.9rem; max-width: 240px; line-height: 1.65; color: var(--text-muted); }
+
+    .result-loading {
+      display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      min-height: 360px; gap: 18px;
+    }
+    .result-loading.visible { display: flex; }
+    .big-spinner {
+      width: 46px; height: 46px;
+      border: 3px solid var(--border);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .result-loading p { font-size: 0.9rem; color: var(--text-muted); animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+
+    .result-content { display: none; }
+    .result-content.visible { display: block; animation: fadeIn .35s ease; }
+
+    /* ============ Result content ============ */
+    .result-category-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .result-badge {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.86rem; font-weight: 700; letter-spacing: 0.02em;
+      padding: 9px 17px; border-radius: 999px;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .result-badge svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+
+    .score-pill { display: flex; align-items: flex-end; gap: 6px; }
+    .score-pill > div:first-child { text-align: right; }
+    .score-number {
+      font-size: 2rem; font-weight: 800; line-height: 1;
+      color: var(--ink); letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-bar-wrap {
+      height: 8px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: inset 0 1px 2px rgba(27,26,23,.06);
+    }
+    .score-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .7s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    .result-section { margin-bottom: 22px; }
+    .result-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 9px;
+    }
+    .result-reasoning {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.72;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .result-reply {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.78;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    /* Error banner */
+    .error-banner {
+      background: var(--spam-bg);
+      border: 1px solid var(--spam-border);
+      color: var(--spam);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      margin-top: 18px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+    .error-banner svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    /* API note */
+    .api-note {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      font-size: 0.82rem;
+      color: var(--accent-hover);
+      margin-top: 18px;
+      line-height: 1.55;
+    }
+    .api-note svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .api-note a { color: inherit; font-weight: 700; }
+
+    /* Category color classes */
+    .badge-hot  { background: var(--hot-bg);  color: var(--hot);  border-color: var(--hot-border);  }
+    .badge-warm { background: var(--warm-bg); color: var(--warm); border-color: var(--warm-border); }
+    .badge-cold { background: var(--cold-bg); color: var(--cold); border-color: var(--cold-border); }
+    .badge-spam { background: var(--spam-bg); color: var(--spam); border-color: var(--spam-border); }
+
+    /* Result card accent top border */
+    .result-card-hot  { border-top: 3px solid var(--hot-strong);  }
+    .result-card-warm { border-top: 3px solid var(--warm-strong); }
+    .result-card-cold { border-top: 3px solid var(--cold-strong); }
+    .result-card-spam { border-top: 3px solid var(--spam-strong); }
+
+    /* ============ Provider picker ============ */
+    .provider-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .provider-opt {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 16px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .provider-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .provider-opt.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--ring); }
+    .provider-logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800;
+    }
+    .provider-logo.anthropic { background: #d97757; color: #fff; font-size: 0.74rem; letter-spacing: -0.02em; }
+    .provider-logo.groq { background: var(--ink); color: #fff; font-size: 0.68rem; letter-spacing: 0.06em; }
+    .provider-name { font-size: 0.9rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .provider-model { font-size: 0.71rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .provider-opt.active .provider-name { color: var(--accent-hover); }
+
+    /* ============ History ============ */
+    .history-section { margin-top: 64px; }
+    .section-eyebrow {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-light); margin-bottom: 6px;
+    }
+    .history-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 18px; gap: 14px;
+    }
+    .history-header h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 17px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .history-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .history-item-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .history-item-badge {
+      font-size: 0.68rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid transparent;
+    }
+    .history-item-score { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .history-item-msg { font-size: 0.83rem; color: var(--text-muted); line-height: 1.55; }
+    .history-item-time { font-size: 0.71rem; color: var(--text-light); margin-top: 8px; }
+    .history-empty {
+      font-size: 0.88rem; color: var(--text-light); text-align: center;
+      padding: 40px 24px; background: var(--surface);
+      border: 1px dashed var(--border-strong); border-radius: var(--radius);
+      grid-column: 1 / -1;
+    }
+
+    /* ============ How it works ============ */
+    .hiw-section { margin-top: 80px; text-align: center; }
+    .hiw-section h2 { font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); margin-top: 6px; }
+    .hiw-section h2 .serif { font-weight: 400; color: var(--accent); }
+    .hiw-sub { color: var(--text-muted); font-size: 1rem; margin: 12px auto 44px; max-width: 480px; line-height: 1.6; }
+    .hiw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      text-align: left;
+    }
+    .hiw-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .hiw-step:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .hiw-num {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 1rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hiw-step h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 7px; color: var(--ink); letter-spacing: -0.015em; }
+    .hiw-step p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.62; }
+    .hiw-step strong { color: var(--text); font-weight: 700; }
+
+    /* ============ Footer ============ */
+    footer {
+      margin-top: 88px;
+      border-top: 1px solid var(--border);
+      padding: 32px 28px 48px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      line-height: 1.7;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="logo-text">Lead<span>Lens</span></span>
+    </a>
+    <span class="header-tagline">AI-powered lead qualification in seconds</span>
+    <div class="header-spacer"></div>
+    <button class="api-key-toggle" onclick="openModal()">
+      <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="apiKeyLabel">Set API Key</span>
+      <div class="api-key-dot" id="apiDot"></div>
+    </button>
+  </div>
+</header>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2>API Settings</h2>
+    <p>Your key is stored only in memory for this session and never sent anywhere except directly to the chosen provider's API.</p>
+    <div class="provider-picker">
+      <button class="provider-opt active" id="opt-anthropic" onclick="selectProvider('anthropic')">
+        <span class="provider-logo anthropic">ANT</span>
+        <span class="provider-name">Anthropic</span>
+        <span class="provider-model">claude-sonnet-4</span>
+      </button>
+      <button class="provider-opt" id="opt-groq" onclick="selectProvider('groq')">
+        <span class="provider-logo groq">GROQ</span>
+        <span class="provider-name">Groq</span>
+        <span class="provider-model">llama-3.3-70b</span>
+      </button>
+    </div>
+    <div class="form-group">
+      <label for="apiKeyInput">API Key <span class="req">*</span></label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off" />
+    </div>
+    <div class="api-note" id="apiNote">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="apiNoteText">Get your key from <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;margin-top:0;" onclick="saveApiKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main>
+  <div class="hero">
+    <span class="eyebrow"><span class="dot"></span>AI Lead Qualification</span>
+    <h1>Know which leads are worth<br /><span class="serif">your time</span> — instantly.</h1>
+    <p>Paste any contact form submission and get instant scoring, a clear category, and a ready-to-send reply — drafted by AI in seconds.</p>
+    <div class="legend">
+      <span class="badge badge-hot">
+        <svg width="9" height="9" viewBox="0 0 8 8" style="stroke:none;"><circle cx="4" cy="4" r="4"/></svg>
+        Hot
+      </span>
+      <span class="badge badge-warm">
+        <svg width="9" height="9" viewBox="0 0 8 8" style="stroke:none;"><circle cx="4" cy="4" r="4"/></svg>
+        Warm
+      </span>
+      <span class="badge badge-cold">
+        <svg width="9" height="9" viewBox="0 0 8 8" style="stroke:none;"><circle cx="4" cy="4" r="4"/></svg>
+        Cold
+      </span>
+      <span class="badge badge-spam">
+        <svg width="9" height="9" viewBox="0 0 8 8" style="stroke:none;"><circle cx="4" cy="4" r="4"/></svg>
+        Spam
+      </span>
+    </div>
+  </div>
+
+  <!-- Two panels -->
+  <div class="panels">
+
+    <!-- Left: Form -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Contact Submission</div>
+          <div class="card-subtitle">Enter the lead's information below</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="leadForm" onsubmit="analyzeLead(event)">
+          <div class="form-group">
+            <label for="leadName">Full Name <span class="req">*</span></label>
+            <input type="text" id="leadName" placeholder="e.g. Sarah Johnson" required />
+          </div>
+          <div class="form-group">
+            <label for="leadEmail">Email Address <span class="req">*</span></label>
+            <input type="email" id="leadEmail" placeholder="e.g. sarah@company.com" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="leadMessage">Message <span class="req">*</span></label>
+            <textarea id="leadMessage" placeholder="Paste the lead's message here..." required maxlength="2000" oninput="updateCharCount()"></textarea>
+            <div class="char-count"><span id="charCount">0</span> / 2000</div>
+          </div>
+
+          <div id="errorBanner" class="error-banner">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="errorText">Something went wrong.</span>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="analyzeBtn">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span id="analyzeBtnText">Analyze Lead</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="card" id="resultCard">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div>
+          <div class="card-title">AI Analysis</div>
+          <div class="card-subtitle">Qualification result &amp; suggested reply</div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Loading -->
+        <div class="result-loading" id="resultLoading">
+          <div class="big-spinner"></div>
+          <p>Analyzing lead with AI&hellip;</p>
+        </div>
+
+        <!-- Empty -->
+        <div class="result-empty" id="resultEmpty">
+          <div class="result-empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg>
+          </div>
+          <p>Submit a contact form entry to see the AI qualification result here.</p>
+        </div>
+
+        <!-- Result -->
+        <div class="result-content" id="resultContent">
+          <div class="result-category-row">
+            <div class="result-badge" id="resultBadge">
+              <svg viewBox="0 0 24 24" id="resultBadgeIcon"></svg>
+              <span id="resultCategory"></span>
+            </div>
+            <div class="score-pill">
+              <div>
+                <div style="font-size:.66rem;color:var(--text-light);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Score</div>
+                <div class="score-number" id="resultScore">—</div>
+              </div>
+              <span style="font-size:1.05rem;color:var(--text-light);font-weight:600;">/10</span>
+            </div>
+          </div>
+
+          <div class="score-bar-wrap">
+            <div class="score-bar" id="scoreBar"></div>
+          </div>
+
+          <div class="result-section">
+            <div class="result-label">Analysis</div>
+            <div class="result-reasoning" id="resultReasoning"></div>
+          </div>
+
+          <div class="result-section" style="margin-bottom:0;">
+            <div class="result-label">Suggested Reply</div>
+            <div class="result-reply" id="resultReply"></div>
+            <button class="btn btn-copy" id="copyBtn" onclick="copyReply()">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy reply
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section">
+    <div class="history-header">
+      <div>
+        <div class="section-eyebrow">Session log</div>
+        <h2>Recent Submissions</h2>
+      </div>
+      <button class="btn btn-ghost" onclick="clearHistory()">Clear all</button>
+    </div>
+    <div id="historyGrid" class="history-grid"></div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="hiw-section">
+    <div class="section-eyebrow">The workflow</div>
+    <h2>From inbox to <span class="serif">action</span>, in four steps</h2>
+    <p class="hiw-sub">LeadLens evaluates every contact submission instantly — no manual review needed.</p>
+    <div class="hiw-grid">
+      <div class="hiw-step">
+        <div class="hiw-num">1</div>
+        <h3>Paste the submission</h3>
+        <p>Enter the prospect's name, email, and message exactly as they submitted it through your contact form.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">2</div>
+        <h3>AI reads intent</h3>
+        <p>The model analyzes tone, urgency, specificity, and buying signals to score the lead from 1 to 10.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">3</div>
+        <h3>Get a category</h3>
+        <p>Each lead is labeled <strong>Hot</strong>, <strong>Warm</strong>, <strong>Cold</strong>, or <strong>Spam</strong> with a clear reasoning summary.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">4</div>
+        <h3>Send a great reply</h3>
+        <p>A ready-to-send professional email response is drafted for you — just copy and paste it into your inbox.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  LeadLens &copy; 2026 &mdash; powered by <a href="https://www.anthropic.com" target="_blank" rel="noopener">Anthropic</a> &amp; <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>.<br />
+  Your API key and submission data never leave your browser.
+</footer>
+
+<script>
+  // State
+  let apiKey = '';
+  let provider = 'anthropic';
+  let submissionHistory = [];
+  let currentReply = '';
+
+  const PROVIDERS = {
+    anthropic: {
+      name: 'Anthropic',
+      placeholder: 'sk-ant-...',
+      noteHtml: 'Get your key from <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>',
+      model: 'claude-sonnet-4-20250514',
+    },
+    groq: {
+      name: 'Groq',
+      placeholder: 'gsk_...',
+      noteHtml: 'Get your key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>',
+      model: 'llama-3.3-70b-versatile',
+    },
+  };
+
+  function selectProvider(p) {
+    provider = p;
+    const cfg = PROVIDERS[p];
+    document.getElementById('opt-anthropic').classList.toggle('active', p === 'anthropic');
+    document.getElementById('opt-groq').classList.toggle('active', p === 'groq');
+    document.getElementById('apiKeyInput').placeholder = cfg.placeholder;
+    document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiNoteText').innerHTML = cfg.noteHtml;
+  }
+
+  // Category config — bar colors updated to match refined palette
+  const CAT = {
+    Hot:  {
+      cls: 'badge-hot',
+      cardCls: 'result-card-hot',
+      barColor: '#059669',
+      iconPath: 'M17.657 18.657A8 8 0 0 1 6.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0 1 20 13a7.975 7.975 0 0 1-2.343 5.657z'
+    },
+    Warm: {
+      cls: 'badge-warm',
+      cardCls: 'result-card-warm',
+      barColor: '#d97706',
+      iconPath: 'M12 3v1m0 16v1M3 12h1m16 0h1m-2.636-7.364-.707.707M5.343 18.657l-.707.707m0-12.728.707.707m12.021 12.021.707.707M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'
+    },
+    Cold: {
+      cls: 'badge-cold',
+      cardCls: 'result-card-cold',
+      barColor: '#2563eb',
+      iconPath: 'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 5v5l4 2'
+    },
+    Spam: {
+      cls: 'badge-spam',
+      cardCls: 'result-card-spam',
+      barColor: '#e11d48',
+      iconPath: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01'
+    },
+  };
+
+  // Modal
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('apiKeyInput').focus(), 50);
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+  function saveApiKey() {
+    const val = document.getElementById('apiKeyInput').value.trim();
+    if (!val) { document.getElementById('apiKeyInput').focus(); return; }
+    apiKey = val;
+    document.getElementById('apiDot').classList.add('set');
+    document.getElementById('apiKeyLabel').textContent = PROVIDERS[provider].name + ' · Key Set';
+    closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('apiKeyInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveApiKey(); });
+
+  // Char count
+  function updateCharCount() {
+    document.getElementById('charCount').textContent = document.getElementById('leadMessage').value.length;
+  }
+
+  // Result states
+  function setResultState(state) {
+    const empty   = document.getElementById('resultEmpty');
+    const loading = document.getElementById('resultLoading');
+    const content = document.getElementById('resultContent');
+    empty.style.display   = state === 'empty'   ? 'flex' : 'none';
+    loading.className     = 'result-loading' + (state === 'loading' ? ' visible' : '');
+    content.className     = 'result-content'  + (state === 'result'  ? ' visible' : '');
+  }
+
+  // Error
+  function showError(msg) {
+    const el = document.getElementById('errorBanner');
+    document.getElementById('errorText').textContent = msg;
+    el.classList.add('show');
+  }
+  function hideError() {
+    document.getElementById('errorBanner').classList.remove('show');
+  }
+
+  // Analyze
+  async function analyzeLead(e) {
+    e.preventDefault();
+    hideError();
+
+    if (!apiKey) {
+      openModal();
+      return;
+    }
+
+    const name    = document.getElementById('leadName').value.trim();
+    const email   = document.getElementById('leadEmail').value.trim();
+    const message = document.getElementById('leadMessage').value.trim();
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div><span>Analyzing&hellip;</span>';
+    document.querySelector('#resultLoading p').textContent =
+      `Analyzing lead with ${PROVIDERS[provider].name} AI…`;
+    setResultState('loading');
+
+    const prompt = `You are an expert lead qualification specialist. Analyze the following contact form submission and return ONLY a single valid JSON object with no markdown, no explanation, and no additional text.
+
+Contact submission:
+Name: ${name}
+Email: ${email}
+Message: ${message}
+
+Return exactly this JSON structure:
+{
+  "category": "Hot",
+  "score": 8,
+  "reasoning": "2-3 sentence explanation of the category and score.",
+  "suggested_reply": "Professional email reply text without a subject line, 3-5 sentences."
+}
+
+Category rules:
+- Hot: Clear buying intent, specific request, urgency, real business context → score 8–10
+- Warm: Genuine interest but vague, no clear timeline, exploring options → score 5–7
+- Cold: Very early stage, casual curiosity, no stated need → score 2–4
+- Spam: Automated spam, scam attempt, completely irrelevant → score 1
+
+The suggested_reply should address the person by first name, be warm and professional, and match the tone to the category (enthusiastic for Hot, helpful for Warm/Cold, polite decline for Spam).`;
+
+    try {
+      let res;
+      if (provider === 'anthropic') {
+        res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-calls': 'true',
+          },
+          body: JSON.stringify({
+            model: PROVIDERS.anthropic.model,
+            max_tokens: 1024,
+            messages: [{ role: 'user', content: prompt }],
+          }),
+        });
+      } else {
+        res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: PROVIDERS.groq.model,
+            max_tokens: 1024,
+            messages: [{ role: 'user', content: prompt }],
+          }),
+        });
+      }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `API error ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawText = provider === 'anthropic'
+        ? (data.content?.[0]?.text || '').trim()
+        : (data.choices?.[0]?.message?.content || '').trim();
+      const jsonStr = rawText.replace(/^```json?\s*/i, '').replace(/\s*```$/, '').trim();
+      const result = JSON.parse(jsonStr);
+
+      if (!result.category || !result.score) throw new Error('Unexpected response format from AI.');
+
+      displayResult(result);
+      addToHistory({ name, email, message, ...result });
+
+    } catch (err) {
+      setResultState('empty');
+      showError(err.message || 'Unexpected error. Check your API key and try again.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span id="analyzeBtnText">Analyze Lead</span>`;
+    }
+  }
+
+  // Display result
+  function displayResult(r) {
+    const cat = (r.category in CAT) ? r.category : 'Cold';
+    const cfg = CAT[cat];
+    const score = Math.max(1, Math.min(10, Math.round(Number(r.score)) || 5));
+
+    const card = document.getElementById('resultCard');
+    card.className = 'card ' + cfg.cardCls;
+
+    const badge = document.getElementById('resultBadge');
+    badge.className = 'result-badge ' + cfg.cls;
+    document.getElementById('resultCategory').textContent = cat;
+    document.getElementById('resultBadgeIcon').innerHTML =
+      `<path stroke-linecap="round" stroke-linejoin="round" d="${cfg.iconPath}"/>`;
+
+    document.getElementById('resultScore').textContent = score;
+    const bar = document.getElementById('scoreBar');
+    bar.style.background = cfg.barColor;
+    bar.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.style.width = (score * 10) + '%';
+    }));
+
+    document.getElementById('resultReasoning').textContent = r.reasoning || '';
+    currentReply = r.suggested_reply || '';
+    document.getElementById('resultReply').textContent = currentReply;
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.className = 'btn btn-copy';
+    copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy reply`;
+
+    setResultState('result');
+  }
+
+  // Copy reply
+  async function copyReply() {
+    if (!currentReply) return;
+    try {
+      await navigator.clipboard.writeText(currentReply);
+      const btn = document.getElementById('copyBtn');
+      btn.className = 'btn btn-copy copied';
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.className = 'btn btn-copy';
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy reply`;
+      }, 2200);
+    } catch {
+      showError('Could not copy automatically — please select and copy the text manually.');
+    }
+  }
+
+  // History
+  function addToHistory(item) {
+    submissionHistory.unshift({ ...item, ts: new Date() });
+    if (submissionHistory.length > 5) submissionHistory.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const grid = document.getElementById('historyGrid');
+    if (submissionHistory.length === 0) {
+      grid.innerHTML = '<div class="history-empty">No submissions yet. Analyze your first lead above.</div>';
+      return;
+    }
+    grid.innerHTML = submissionHistory.map(h => {
+      const cat = (h.category in CAT) ? h.category : 'Cold';
+      const cfg = CAT[cat];
+      const preview = h.message.length > 44 ? h.message.slice(0, 44) + '…' : h.message;
+      const time = h.ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `<div class="history-item" title="${esc(h.name)} &lt;${esc(h.email)}&gt;">
+        <div class="history-item-top">
+          <span class="history-item-badge ${cfg.cls}">${cat}</span>
+          <span class="history-item-score">${h.score}/10</span>
+        </div>
+        <div class="history-item-msg">${esc(preview)}</div>
+        <div class="history-item-time">${time} &middot; ${esc(h.name)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function clearHistory() {
+    submissionHistory = [];
+    renderHistory();
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Init
+  setResultState('empty');
+  renderHistory();
+</script>
+</body>
+</html>
